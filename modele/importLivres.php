@@ -28,6 +28,31 @@ function importLivresFromFolder() {
     
     foreach ($files as $file) {
         $filename = basename($file, '.pdf');
+        $prenom = '';
+
+        $knownBooks = [
+            'Ellison-Harlan-Je-nai-pas-de-bouche-et-il-faut-que-je-crie' => [
+                'titre' => 'Je n\'ai pas de bouche et il faut que je crie',
+                'auteur' => 'Harlan Ellison'
+            ],
+            'Le-Petit-Prince-Antoine-de-Saint-Exupery' => [
+                'titre' => 'Le Petit Prince',
+                'auteur' => 'Antoine de Saint-Exupery'
+            ],
+            'Les_Legendaires' => [
+                'titre' => 'Les Legendaires',
+                'auteur' => 'Auteur inconnu'
+            ],
+            'Picsou_magazine_529' => [
+                'titre' => 'Picsou Magazine 529',
+                'auteur' => 'Auteur inconnu'
+            ]
+        ];
+
+        if (isset($knownBooks[$filename])) {
+            $titre = $knownBooks[$filename]['titre'];
+            $auteur = $knownBooks[$filename]['auteur'];
+        } else {
         
         // Parser le nom du fichier : Auteur-Prenom-Titre ou Titre-Auteur-Prenom
         // Exemple : Ellison-Harlan-Je-nai-pas-de-bouche-et-il-faut-que-je-crie
@@ -63,6 +88,7 @@ function importLivresFromFolder() {
             $auteur = trim($parts[1]);
             $titre = trim($parts[0]);
         }
+        }
         
         // Vérifier si le livre existe déjà (par titre et auteur)
         $check = $mysqli->prepare("SELECT id_livre FROM livre WHERE titre = ? AND auteur = ?");
@@ -76,8 +102,9 @@ function importLivresFromFolder() {
         }
         
         // Insérer le livre dans la DB (sans nombre de pages, à 0 par défaut)
-        $insert = $mysqli->prepare("INSERT INTO livre (titre, auteur, nb_pages) VALUES (?, ?, 0)");
-        $insert->bind_param("ss", $titre, $auteur);
+        $pdfPath = 'Livres/' . basename($file);
+        $insert = $mysqli->prepare("INSERT INTO livre (titre, auteur, nb_pages, chemin_pdf) VALUES (?, ?, 0, ?)");
+        $insert->bind_param("sss", $titre, $auteur, $pdfPath);
         
         if ($insert->execute()) {
             $results['added'][] = [

@@ -18,31 +18,28 @@ if (!$file) {
     die('Paramètre file manquant');
 }
 
-// Valider le chemin (prévenir les traversées de répertoires)
-$file = basename(dirname($file)) . '/' . basename($file);
-
 // Construire le chemin sécurisé
-$basePath = dirname(__FILE__);
-$filePath = realpath($basePath . '/../Livres/' . basename($file));
-$allowedDir = realpath($basePath . '/../Livres');
+$basePath = realpath(dirname(__FILE__) . '/..');
+$candidate = realpath($basePath . '/' . ltrim(str_replace('\\', '/', $file), '/'));
+$allowedDir = realpath($basePath . '/Livres');
 
 // Vérifier que le fichier est dans le dossier autorisé
-if (!$filePath || strpos($filePath, $allowedDir) !== 0) {
+if (!$candidate || strpos($candidate, $allowedDir . DIRECTORY_SEPARATOR) !== 0) {
     http_response_code(403);
     die('Accès refusé');
 }
 
 // Vérifier que le fichier existe
-if (!file_exists($filePath) || !is_file($filePath)) {
+if (!is_file($candidate)) {
     http_response_code(404);
     die('Fichier non trouvé');
 }
 
 // Servir le fichier
 header('Content-Type: application/pdf');
-header('Content-Length: ' . filesize($filePath));
-header('Content-Disposition: inline; filename="' . basename($filePath) . '"');
+header('Content-Length: ' . filesize($candidate));
+header('Content-Disposition: inline; filename="' . basename($candidate) . '"');
 header('Cache-Control: public, max-age=86400');
 
-readfile($filePath);
+readfile($candidate);
 exit;

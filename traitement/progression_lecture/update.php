@@ -5,15 +5,17 @@
  * Traitement pour mettre à jour la progression de lecture
  */
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (!isset($_SESSION['user_id'])) {
     http_response_code(401);
     die(json_encode(['success' => false, 'message' => 'Non authentifié']));
 }
 
-require_once '../../db.php';
-require_once '../../modele/progression_lecture/create.php';
+require_once dirname(__FILE__) . '/../../db.php';
+require_once dirname(__FILE__) . '/../../modele/progression_lecture/create.php';
 
 // Récupérer les paramètres
 $id_livre = isset($_POST['id_livre']) ? intval($_POST['id_livre']) : null;
@@ -37,9 +39,10 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
 
 // Sinon, rediriger
 if ($result['success']) {
-    header("Location: " . (isset($_POST['redirect']) ? $_POST['redirect'] : '../../view/livres.php"));
+    $redirect = isset($_POST['redirect']) ? $_POST['redirect'] : '../../view/livres.php';
+    header('Location: ' . $redirect);
 } else {
-    header("Location: ../../view/livres.php");
+    header('Location: ../../view/livres.php');
 }
-exit;
+exit();
 ?>

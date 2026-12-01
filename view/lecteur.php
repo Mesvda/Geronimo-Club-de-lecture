@@ -29,7 +29,7 @@ if (!$livre) {
 // Récupérer la progression actuelle
 $id_user = $_SESSION['user_id'];
 $progression = getProgressionByUserAndBook($id_user, $id_livre);
-$pages_actuelles = $progression ? $progression['pages_lues'] : 0;
+$pages_actuelles = $progression ? $progression['page_actuelle'] : 0;
 $pourcentage = $livre['nb_pages'] > 0 ? round(($pages_actuelles / $livre['nb_pages']) * 100, 1) : 0;
 
 $pageTitle = "Lecture - " . $livre['titre'];
@@ -120,7 +120,7 @@ include 'header.php';
                     <?php if ($progression): ?>
                     <p style="font-size: 0.85rem; color: #999; margin-top: 0.5rem;">
                         <i class="fas fa-clock"></i> Dernière lecture : 
-                        <?php echo date('d/m/Y à H:i', strtotime($progression['date_derniere_lecture'])); ?>
+                        <?php echo date('d/m/Y à H:i', strtotime($progression['updated_at'])); ?>
                     </p>
                     <?php endif; ?>
                 </div>
@@ -155,7 +155,7 @@ include 'header.php';
                         <i class="fas fa-search-minus"></i>
                     </button>
                     
-                    <a href="<?php echo $pdfPath ? '../serve-pdf.php?file=' . urlencode($pdfPath) : '#'; ?>" download class="btn btn-sm btn-info">
+                    <a href="<?php echo $pdfPath ? '../modele/serve-pdf.php?file=' . urlencode($pdfPath) : '#'; ?>" download class="btn btn-sm btn-info">
                         <i class="fas fa-download"></i> Télécharger
                     </a>
                 </div>

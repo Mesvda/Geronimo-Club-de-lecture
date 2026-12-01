@@ -37,7 +37,7 @@ function updateProgression($id_user, $id_livre, $pages_lues) {
         $id_progression = $row['id_progression'];
         
         $update = $mysqli->prepare(
-            "UPDATE progression_lecture SET pages_lues = ?, date_derniere_lecture = NOW() 
+            "UPDATE progression_lecture SET page_actuelle = ?, updated_at = NOW()
              WHERE id_progression = ?"
         );
         $update->bind_param("ii", $pages_lues, $id_progression);
@@ -57,7 +57,7 @@ function updateProgression($id_user, $id_livre, $pages_lues) {
     } else {
         // Création
         $insert = $mysqli->prepare(
-            "INSERT INTO progression_lecture (id_user, id_livre, pages_lues, date_derniere_lecture) 
+            "INSERT INTO progression_lecture (id_user, id_livre, page_actuelle, updated_at)
              VALUES (?, ?, ?, NOW())"
         );
         $insert->bind_param("iii", $id_user, $id_livre, $pages_lues);
@@ -96,7 +96,7 @@ function incrementProgression($id_user, $id_livre, $pages_increment) {
     
     // Récupérer la progression actuelle
     $current = $mysqli->prepare(
-        "SELECT pages_lues FROM progression_lecture WHERE id_user = ? AND id_livre = ?"
+        "SELECT page_actuelle FROM progression_lecture WHERE id_user = ? AND id_livre = ?"
     );
     $current->bind_param("ii", $id_user, $id_livre);
     $current->execute();
@@ -106,7 +106,7 @@ function incrementProgression($id_user, $id_livre, $pages_increment) {
     
     if ($result->num_rows > 0) {
         $row = $result->fetch_assoc();
-        $new_pages = $row['pages_lues'] + $pages_increment;
+        $new_pages = $row['page_actuelle'] + $pages_increment;
     }
     
     // Mettre à jour avec la nouvelle valeur

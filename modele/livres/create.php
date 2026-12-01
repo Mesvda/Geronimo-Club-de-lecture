@@ -41,7 +41,7 @@ function addLivre($titre, $auteur, $nb_pages = 0, $chemin_pdf = null, $cover = n
     
     // Insérer le livre
     $insert = $mysqli->prepare("INSERT INTO livre (titre, auteur, nb_pages, chemin_pdf, cover) VALUES (?, ?, ?, ?, ?)");
-    $insert->bind_param("ssisss", $titre, $auteur, $nb_pages, $chemin_pdf, $cover);
+    $insert->bind_param("ssiss", $titre, $auteur, $nb_pages, $chemin_pdf, $cover);
     
     if ($insert->execute()) {
         return [
@@ -91,7 +91,7 @@ function updateLivre($id_livre, $titre, $auteur, $nb_pages, $chemin_pdf = null ,
     
     // Mettre à jour
     $update = $mysqli->prepare("UPDATE livre SET titre = ?, auteur = ?, nb_pages = ?, chemin_pdf = ?, cover = ? WHERE id_livre = ?");
-    $update->bind_param("ssiis", $titre, $auteur, $nb_pages, $chemin_pdf, $cover, $id_livre);
+    $update->bind_param("ssissi", $titre, $auteur, $nb_pages, $chemin_pdf, $cover, $id_livre);
     
     if ($update->execute()) {
         return [

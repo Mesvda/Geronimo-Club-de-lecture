@@ -15,6 +15,7 @@ create table livre(
     nb_pages int not null,
     auteur varchar(100) not null,
     chemin_pdf varchar(255),
+    cover varchar(255),
     date_ajout datetime default current_timestamp);
 
 create table avis(
